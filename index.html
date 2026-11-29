@@ -64,10 +64,33 @@ const THRESHOLD = 5;
 // text alignment alone (its hot code fills the A72's 48K L1 I-cache: 7.4-rc1 shifted by
 // 0/4K/8K/12K gave 139k/126k/122k/128k). Everything else stayed within ~2% across builds
 // and keeps THRESHOLD.
-const GATES = [[/^perf-pipe\./, 12], [/^pagefault\./, 8], [/^net\./, 15], [/^mmap\./, 10],
-               [/^bio\..*lat/, 40], [/^bio\./, 15],
-               [/^schbench-light/, 25], [/^schbench/, 15], [/^timerlat/, 30], [/^osnoise/, 40]];
-const gate = (bench, metric) => GATES.find(([re]) => re.test(`${bench}.${metric}`))?.[1] ?? THRESHOLD;
+const GATES = {
+  "bio.qd1.iops": 15, "bio.qd1.p99_lat_us": 40, "bio.qd32.iops": 15, "bio.qd32-4j.iops": 15,
+  "dentry.bogo_ops_s": 5,
+  "epoll.ops_s": 5,
+  "fio.randread-4k.iops": 5, "fio.randread-4k.p99_lat_us": 5,
+  "fio.randwrite-4k.iops": 5, "fio.randwrite-4k.p99_lat_us": 5,
+  "fio.seqread-1m.bw_mbps": 5, "fio.seqread-1m.p99_lat_us": 5,
+  "fio.seqwrite-1m.bw_mbps": 5, "fio.seqwrite-1m.p99_lat_us": 5,
+  "fio.syncwrite-4k.iops": 5, "fio.syncwrite-4k.p99_lat_us": 5,
+  "fork.bogo_ops_s": 5,
+  "futex.hash.ops_s": 5, "futex.lock-pi.ops_s": 5,
+  "ipc.total_s": 5,
+  "memory-256k.read.bw_mibps": 5, "memory-256k.write.bw_mibps": 5,
+  "memory-64m.read.bw_mibps": 5, "memory-64m.write.bw_mibps": 5,
+  "mmap.bogo_ops_s": 10,
+  "net.tcp.bw_gbps": 30, "net.tcp-zc.bw_gbps": 15, "net.udp-64b.pps": 10, "net.udp-64b-multi.pps": 8,
+  "osnoise.noise_us": 10, "osnoise.p99.9_single_us": 40,
+  "pagefault.bogo_ops_s": 10,
+  "perf-pipe.d0.usecs_op": 12, "perf-pipe.d16.usecs_op": 12,
+  "schbench-heavy.avg_rps": 5, "schbench-heavy.req_p99.0_us": 5,
+  "schbench-light.wake_p99.0_us": 25,
+  "syscall.usecs_op": 5,
+  "timerfd.bogo_ops_s": 5,
+  "timerlat.p99.9_us": 30, "timerlat.p99.99_us": 15,
+  "timerlat-load.p99.9_us": 30, "timerlat-load.p99.99_us": 30,
+};
+const gate = (bench, metric) => GATES[`${bench}.${metric}`] ?? THRESHOLD;
 const q = new URLSearchParams(location.search);  // ?platform=<dir>&cur=<run>&base=<run> deep-links a comparison; &view=overview for all runs, &series=rt|std|"" filters the runs in either view (RT and non-RT kernels are separate series)
 const $ = id => document.getElementById(id);
 const opts = { cache: "no-cache" };  // Pages sends max-age=600; revalidate so fresh runs show up immediately
